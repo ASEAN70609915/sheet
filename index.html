@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration</title>
+    <style>
+        /* MUJI Style & Senior Friendly CSS */
+        :root {
+            --bg-color: #f4f4f0; /* Warm beige background */
+            --card-color: #ffffff;
+            --text-color: #4a4a4a; /* Softer than black */
+            --accent-color: #7f0019; /* Traditional MUJI Red-ish or just dark grey */
+            --border-color: #dcdcdc;
+            --font-size-base: 18px; /* Larger text for readability */
+        }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-color);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 8px; /* Soft corners */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: normal;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 18px; /* Big label */
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 15px; /* Large touch area */
+            font-size: 18px; /* Big input text */
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box; /* Keeps padding inside */
+            background-color: #fafafa;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #999;
+            background-color: #fff;
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background-color: #333; /* Simple dark grey */
+            color: white;
+            font-size: 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:active {
+            background-color: #000;
+        }
+
+        /* Loading and Success Messages */
+        #msg {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 18px;
+            display: none;
+        }
+        .success { color: green; }
+        .error { color: red; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Customer Data</h1>
+        
+        <!-- Important: Name attributes must match Google Sheet Headers exactly -->
+        <form name="submit-to-google-sheet">
+            
+            <div class="form-group">
+                <label for="Name">Customer Name</label>
+                <input type="text" id="Name" name="Name" required placeholder="e.g. John Doe">
+            </div>
+
+            <div class="form-group">
+                <label for="Phone">Phone Number</label>
+                <input type="tel" id="Phone" name="Phone" required placeholder="e.g. 0912-345-678">
+            </div>
+
+            <div class="form-group">
+                <label for="Note">Notes / Requests</label>
+                <textarea id="Note" name="Note" placeholder="Enter details here..."></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">Save Data</button>
+        </form>
+
+        <div id="msg"></div>
+    </div>
+
+    <script>
+        // PASTE YOUR GOOGLE WEB APP URL INSIDE THE QUOTES BELOW
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxna256sctpjakF_efmZvee7Iuld-lnaxjrnOMQOxC0Ycp7yXeIzPEP6KR25GFnnjt9/exec';
+        
+        const form = document.forms['submit-to-google-sheet'];
+        const msg = document.getElementById("msg");
+        const btn = document.getElementById("submitBtn");
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            
+            // UI Feedback for elderly users
+            btn.disabled = true;
+            btn.innerText = "Sending...";
+            msg.style.display = "none";
+
+            fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+                .then(response => {
+                    msg.innerText = "Success! Data saved.";
+                    msg.className = "success";
+                    msg.style.display = "block";
+                    
+                    // Reset button and form
+                    btn.disabled = false;
+                    btn.innerText = "Save Data";
+                    form.reset();
+                })
+                .catch(error => {
+                    msg.innerText = "Error! Please try again.";
+                    msg.className = "error";
+                    msg.style.display = "block";
+                    btn.disabled = false;
+                    btn.innerText = "Save Data";
+                    console.error('Error!', error.message);
+                });
+        });
+    </script>
+
+</body>
+</html>
